@@ -37,8 +37,10 @@ class TestClientShouldNotUseWildcardRedirectURI:
             ("https://example.com/call*back", False),  # Asterisk not at the end
             ("http://localhost/callback/*", True),  # Localhost with wildcard
             ("https://example.com/*", True),  # Wildcard directly after domain
-            ("https://example.com/auth?*", True),  # Wildcard in GET parameters
-            ("http://::1/auth?*", True),  # Wildcard in GET parameters
+            ("https://example.com/auth?*", False),  # Keycloak ignores * when the URI has a query (#251)
+            ("https://example.com/auth#*", False),  # ...or a fragment
+            ("https://example.com/cb?next=/home*", False),  # * after a query parameter is literal
+            ("http://::1/auth?*", False),  # Query present, so * is literal
             ("*", False),  # Global wildcard → is caught by ClientMustNotUseGlobalWildcardURI
         ],
     )

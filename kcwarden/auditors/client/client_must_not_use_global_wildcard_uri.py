@@ -23,7 +23,16 @@ class ClientMustNotUseGlobalWildcardURI(ClientAuditor):
         )
 
     @staticmethod
+    def keycloak_treats_trailing_asterisk_as_wildcard(redirect: str) -> bool:
+        """Check if Keycloak expands the trailing * of a redirect URI instead of matching it literally."""
+        # Keycloak drops wildcard matching as soon as the URI has a query or fragment, see checkValidRedirectWildcard:
+        # https://github.com/keycloak/keycloak/blob/29a5f19e8804b77d938c5c4899bc15acfc67be2f/services/src/main/java/org/keycloak/protocol/oidc/utils/RedirectUtils.java#L409
+        return redirect[-1:] == "*" and "?" not in redirect and "#" not in redirect
+
+    @staticmethod
     def redirect_uri_is_global_wildcard(redirect: str) -> bool:
+        if not ClientMustNotUseGlobalWildcardURI.keycloak_treats_trailing_asterisk_as_wildcard(redirect):
+            return False
         if redirect == "*":
             return True
         # Keycloak only treats * as a wildcard when it is the last character of the URI,
