@@ -47,6 +47,20 @@ class TestClientMustNotUseGlobalWildcardURI:
                 False,
             ),  # Wildcard at the end → caught by ClientShouldNotUseWildcardRedirectURI
             ("https://example.com/callback", False),  # No wildcard
+            # A prefix of the scheme followed by * matches every host too (#334).
+            ("http*", True),
+            ("h*", True),
+            ("htt*", True),
+            ("HTTP*", True),
+            ("https:*", True),
+            ("http:/*", True),
+            ("https://*", True),
+            ("https*", True),
+            # Not a prefix of the scheme: still a host wildcard, or a plain path.
+            ("https://example.com*", False),
+            ("ftp://*", True),
+            ("http*?query", False),
+            ("http*#fragment", False),
         ],
     )
     def test_redirect_uri_is_global_wildcard(self, auditor, redirect_uri, should_alert):
