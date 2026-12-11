@@ -31,7 +31,7 @@ class ClientShouldNotUseWildcardRedirectURI(ClientAuditor):
         # The only place Keycloak allows wildcards in a redirect URI is at the very end.
         # So the first approximation can be "is the last character a *?".
         # But we catch the case the redirect URI is only an asterix since it then handled by ClientHasGlobalWildcardURI.
-        return redirect[-1:] == "*"
+        return ClientMustNotUseGlobalWildcardURI.keycloak_treats_trailing_asterisk_as_wildcard(redirect)
 
     def audit_client(self, client: Client):
         # These clients should use either a localhost or an HTTPS URI
