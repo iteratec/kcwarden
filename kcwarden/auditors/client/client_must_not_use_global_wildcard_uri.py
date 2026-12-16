@@ -28,8 +28,18 @@ class ClientMustNotUseGlobalWildcardURI(ClientAuditor):
             return True
         # Keycloak only treats * as a wildcard when it is the last character of the URI,
         # so https://*/path would not be expanded and must not be flagged.
+        if not redirect.endswith("*"):
+            return False
         parsed_redirect = urlparse(redirect)
-        return parsed_redirect.netloc == "*" and redirect[-1:] == "*"
+        if parsed_redirect.netloc == "*":
+            return True
+        # A trailing * also matches every host when the text before it is a prefix
+        # of the scheme: `http*`, `https:*`, `http:/`+* and `h*` are all global
+        # wildcards, because Keycloak matches the whole URI against the pattern.
+        if "?" in redirect or "#" in redirect:
+            return False
+        prefix = redirect[:-1].lower()
+        return any(scheme.startswith(prefix) for scheme in ("http://", "https://"))
 
     def audit_client(self, client: Client):
         redirect_uris = client.get_resolved_redirect_uris()
