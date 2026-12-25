@@ -28,6 +28,9 @@ class ClientHasErroneouslyConfiguredWildcardURI(ClientAuditor):
         # Skip the findings that are caught by ClientMustNotUseGlobalWildcardURI
         if ClientMustNotUseGlobalWildcardURI.redirect_uri_is_global_wildcard(redirect):
             return False
+        # A trailing * is not expanded by Keycloak if the URI contains a query or fragment
+        if not ClientMustNotUseGlobalWildcardURI.keycloak_treats_trailing_asterisk_as_wildcard(redirect):
+            return False
 
         parsed_redirect_uri = urllib.parse.urlparse(redirect)
         # The redirect URI has the form https://domain.tld*
