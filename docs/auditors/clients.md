@@ -134,6 +134,14 @@ Keycloak mandates specifying allowed redirect URIs to prevent unauthorized redir
 However, a configuration error like specifying a global wildcard as redirect URI (i.e., `*`) instead of a domain with a path (e.g., `https://example.com/oidc-callback`) could let an attacker specify an arbitrary URI that always matches the configured pattern.
 For instance, this significantly simplifies phishing attacks since the attackers can leverage the legitimate login to redirect to their own application to steal authorization codes and, if the client is public, also the tokens of their victims.
 
+## ClientMustNotUseGlobalWildcardPostLogoutRedirectURI
+
+This auditor identifies OIDC clients whose post-logout redirect URIs contain a global wildcard (i.e., `*`).
+After an RP-initiated logout, Keycloak redirects the user to the requested `post_logout_redirect_uri` if it matches one of the client's registered post-logout redirect URIs.
+A global wildcard accepts any URI, which turns the logout endpoint into an open redirect: an attacker can send a logout link that starts on the trusted Keycloak domain and ends on a site of their choosing, e.g., for phishing.
+Unlike the login redirect, no authorization code or token is sent along, which is why this is reported with a lower severity than `ClientMustNotUseGlobalWildcardURI`.
+To address this issue, set the post-logout redirect URIs to specific URIs (e.g., `https://example.com/logged-out`).
+
 ## ClientWithServiceAccountAndOtherFlowEnabled
 
 This auditor examines confidential OIDC clients that have service accounts enabled alongside other authorization flows, such as standard, implicit, or direct access grants.
